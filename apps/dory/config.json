@@ -1,0 +1,43 @@
+{
+  "name": "Dory",
+  "id": "dory",
+  "available": true,
+  "dynamic_config": true,
+  "short_desc": "Explore database schemas, run SQL and chart query results in your browser.",
+  "author": "https://github.com/dorylab",
+  "port": 3318,
+  "categories": ["data", "development"],
+  "description": "Dory is a self-hosted SQL client for PostgreSQL, MySQL, ClickHouse and other databases. Inspect table relationships, run queries and visualize results. Connect an AI provider for optional SQL assistance.",
+  "tipi_version": 1,
+  "version": "v0.43.1",
+  "min_tipi_version": "4.7.0",
+  "source": "https://github.com/dorylab/dory",
+  "website": "https://getdory.dev",
+  "exposable": true,
+  "form_fields": [
+    {
+      "type": "random",
+      "label": "PostgreSQL password",
+      "env_variable": "DORY_DB_PASSWORD",
+      "encoding": "hex",
+      "min": 48
+    },
+    {
+      "type": "random",
+      "label": "Authentication secret",
+      "env_variable": "DORY_AUTH_SECRET",
+      "encoding": "hex",
+      "min": 64
+    },
+    {
+      "type": "random",
+      "label": "Data encryption key",
+      "env_variable": "DORY_DATA_KEY",
+      "encoding": "base64",
+      "min": 32
+    }
+  ],
+  "supported_architectures": ["arm64", "amd64"],
+  "created_at": 1798445256624,
+  "updated_at": 1798445256624
+}

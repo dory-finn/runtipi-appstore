@@ -1,0 +1,60 @@
+services:
+  dory:
+    image: dorylab/dory:v0.43.1
+    init: true
+    depends_on:
+      dory-postgres:
+        condition: service_healthy
+      dory-init:
+        condition: service_completed_successfully
+    environment:
+      DORY_RUNTIME: docker
+      NEXT_PUBLIC_DORY_RUNTIME: docker
+      DB_TYPE: postgres
+      DATABASE_URL: postgresql://dory:${DORY_DB_PASSWORD:?}@dory-postgres:5432/dory
+      BETTER_AUTH_URL: ${APP_PROTOCOL:?}://${APP_DOMAIN:?}
+      TRUSTED_ORIGINS: ${APP_PROTOCOL:?}://${APP_DOMAIN:?}
+      BETTER_AUTH_SECRET: ${DORY_AUTH_SECRET:?}
+      DS_SECRET_KEY: ${DORY_DATA_KEY:?}
+      NEXT_PUBLIC_REQUIRE_EMAIL_VERIFICATION: "false"
+      DORY_LOCAL_FILES_STORAGE_DIR: /app/localdata/local-files
+      DORY_APPS_ENABLED: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/localdata:/app/localdata
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    x-runtipi:
+      is_main: true
+      internal_port: 3000
+
+  # Docker creates bind mounts as root. Give only the local files directory to Dory's node user.
+  dory-init:
+    image: dorylab/dory:v0.43.1
+    user: "0:0"
+    network_mode: none
+    restart: "no"
+    entrypoint: ["chown", "1000:1000", "/app/localdata"]
+    volumes:
+      - ${APP_DATA_DIR}/data/localdata:/app/localdata
+
+  dory-postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: dory
+      POSTGRES_DB: dory
+      POSTGRES_PASSWORD: ${DORY_DB_PASSWORD:?}
+    volumes:
+      - ${APP_DATA_DIR}/data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "dory", "-d", "dory"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+x-runtipi:
+  schema_version: 2
+  overrides: []
